@@ -1,0 +1,659 @@
+{
+  "entry": [
+    {
+      "resource": {
+        "birthDate": "1981-08-17",
+        "gender": "male",
+        "id": "pat-0012",
+        "identifier": [
+          {
+            "system": "urn:medbench:mrn",
+            "value": "MRN-0012"
+          }
+        ],
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "name": [
+          {
+            "family": "Heikkinen",
+            "given": [
+              "Daniel"
+            ],
+            "text": "Daniel Heikkinen"
+          }
+        ],
+        "resourceType": "Patient"
+      }
+    },
+    {
+      "resource": {
+        "category": [
+          {
+            "coding": [
+              {
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "code": "2339-0",
+              "display": "Glucose [Mass/volume] in Blood",
+              "system": "http://loinc.org"
+            },
+            {
+              "code": "GLU",
+              "system": "urn:medbench:lab"
+            }
+          ],
+          "text": "Glucose [Mass/volume] in Blood"
+        },
+        "effectiveDateTime": "2026-11-19T21:00:00Z",
+        "id": "obs-0012-01",
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "Patient/pat-0012"
+        },
+        "valueQuantity": {
+          "unit": "mg/dL",
+          "value": 150
+        }
+      }
+    },
+    {
+      "resource": {
+        "category": [
+          {
+            "coding": [
+              {
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "code": "2339-0",
+              "display": "Glucose [Mass/volume] in Blood",
+              "system": "http://loinc.org"
+            },
+            {
+              "code": "GLU",
+              "system": "urn:medbench:lab"
+            }
+          ],
+          "text": "Glucose [Mass/volume] in Blood"
+        },
+        "effectiveDateTime": "2026-11-19T16:00:00Z",
+        "id": "obs-0012-02",
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "Patient/pat-0012"
+        },
+        "valueQuantity": {
+          "unit": "mg/dL",
+          "value": 89
+        }
+      }
+    },
+    {
+      "resource": {
+        "category": [
+          {
+            "coding": [
+              {
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "code": "2339-0",
+              "display": "Glucose [Mass/volume] in Blood",
+              "system": "http://loinc.org"
+            },
+            {
+              "code": "GLU",
+              "system": "urn:medbench:lab"
+            }
+          ],
+          "text": "Glucose [Mass/volume] in Blood"
+        },
+        "effectiveDateTime": "2026-11-19T05:00:00Z",
+        "id": "obs-0012-03",
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "Patient/pat-0012"
+        },
+        "valueQuantity": {
+          "unit": "mg/dL",
+          "value": 101
+        }
+      }
+    },
+    {
+      "resource": {
+        "category": [
+          {
+            "coding": [
+              {
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "code": "2823-3",
+              "display": "Potassium [Moles/volume] in Serum or Plasma",
+              "system": "http://loinc.org"
+            },
+            {
+              "code": "K",
+              "system": "urn:medbench:lab"
+            }
+          ],
+          "text": "Potassium [Moles/volume] in Serum or Plasma"
+        },
+        "effectiveDateTime": "2026-11-13T06:00:00Z",
+        "id": "obs-0012-04",
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "Patient/pat-0012"
+        },
+        "valueQuantity": {
+          "unit": "mmol/L",
+          "value": 3.4
+        }
+      }
+    },
+    {
+      "resource": {
+        "category": [
+          {
+            "coding": [
+              {
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "code": "2823-3",
+              "display": "Potassium [Moles/volume] in Serum or Plasma",
+              "system": "http://loinc.org"
+            },
+            {
+              "code": "K",
+              "system": "urn:medbench:lab"
+            }
+          ],
+          "text": "Potassium [Moles/volume] in Serum or Plasma"
+        },
+        "effectiveDateTime": "2026-11-16T09:00:00Z",
+        "id": "obs-0012-05",
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "Patient/pat-0012"
+        },
+        "valueQuantity": {
+          "unit": "mmol/L",
+          "value": 3.9
+        }
+      }
+    },
+    {
+      "resource": {
+        "category": [
+          {
+            "coding": [
+              {
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "code": "2823-3",
+              "display": "Potassium [Moles/volume] in Serum or Plasma",
+              "system": "http://loinc.org"
+            },
+            {
+              "code": "K",
+              "system": "urn:medbench:lab"
+            }
+          ],
+          "text": "Potassium [Moles/volume] in Serum or Plasma"
+        },
+        "effectiveDateTime": "2026-11-17T02:00:00Z",
+        "id": "obs-0012-06",
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "Patient/pat-0012"
+        },
+        "valueQuantity": {
+          "unit": "mmol/L",
+          "value": 5.0
+        }
+      }
+    },
+    {
+      "resource": {
+        "category": [
+          {
+            "coding": [
+              {
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "code": "19123-9",
+              "display": "Magnesium [Mass/volume] in Serum or Plasma",
+              "system": "http://loinc.org"
+            },
+            {
+              "code": "MG",
+              "system": "urn:medbench:lab"
+            }
+          ],
+          "text": "Magnesium [Mass/volume] in Serum or Plasma"
+        },
+        "effectiveDateTime": "2026-11-16T10:00:00Z",
+        "id": "obs-0012-07",
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "Patient/pat-0012"
+        },
+        "valueQuantity": {
+          "unit": "mg/dL",
+          "value": 2.5
+        }
+      }
+    },
+    {
+      "resource": {
+        "category": [
+          {
+            "coding": [
+              {
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "code": "4548-4",
+              "display": "Hemoglobin A1c/Hemoglobin.total in Blood",
+              "system": "http://loinc.org"
+            },
+            {
+              "code": "A1C",
+              "system": "urn:medbench:lab"
+            }
+          ],
+          "text": "Hemoglobin A1c/Hemoglobin.total in Blood"
+        },
+        "effectiveDateTime": "2025-12-01T10:00:00Z",
+        "id": "obs-0012-08",
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "Patient/pat-0012"
+        },
+        "valueQuantity": {
+          "unit": "%",
+          "value": 8.7
+        }
+      }
+    },
+    {
+      "resource": {
+        "category": [
+          {
+            "coding": [
+              {
+                "code": "laboratory"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "code": "33914-3",
+              "display": "Glomerular filtration rate/1.73 sq M.predicted",
+              "system": "http://loinc.org"
+            },
+            {
+              "code": "EGFR",
+              "system": "urn:medbench:lab"
+            }
+          ],
+          "text": "Glomerular filtration rate/1.73 sq M.predicted"
+        },
+        "effectiveDateTime": "2026-10-13T10:00:00Z",
+        "id": "obs-0012-09",
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "Patient/pat-0012"
+        },
+        "valueQuantity": {
+          "unit": "mL/min/1.73m2",
+          "value": 64.0
+        }
+      }
+    },
+    {
+      "resource": {
+        "category": [
+          {
+            "coding": [
+              {
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "code": "85354-9",
+              "display": "Blood pressure panel",
+              "system": "http://loinc.org"
+            },
+            {
+              "code": "BP",
+              "system": "urn:medbench:lab"
+            }
+          ],
+          "text": "Blood pressure panel"
+        },
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "code": "8480-6",
+                  "display": "Systolic blood pressure",
+                  "system": "http://loinc.org"
+                },
+                {
+                  "code": "SBP",
+                  "system": "urn:medbench:lab"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "unit": "mm[Hg]",
+              "value": 141
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "code": "8462-4",
+                  "display": "Diastolic blood pressure",
+                  "system": "http://loinc.org"
+                },
+                {
+                  "code": "DBP",
+                  "system": "urn:medbench:lab"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "unit": "mm[Hg]",
+              "value": 76
+            }
+          }
+        ],
+        "effectiveDateTime": "2026-11-12T10:00:00Z",
+        "id": "obs-0012-10",
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "Patient/pat-0012"
+        }
+      }
+    },
+    {
+      "resource": {
+        "category": [
+          {
+            "coding": [
+              {
+                "code": "vital-signs"
+              }
+            ]
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "code": "85354-9",
+              "display": "Blood pressure panel",
+              "system": "http://loinc.org"
+            },
+            {
+              "code": "BP",
+              "system": "urn:medbench:lab"
+            }
+          ],
+          "text": "Blood pressure panel"
+        },
+        "component": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "code": "8480-6",
+                  "display": "Systolic blood pressure",
+                  "system": "http://loinc.org"
+                },
+                {
+                  "code": "SBP",
+                  "system": "urn:medbench:lab"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "unit": "mm[Hg]",
+              "value": 122
+            }
+          },
+          {
+            "code": {
+              "coding": [
+                {
+                  "code": "8462-4",
+                  "display": "Diastolic blood pressure",
+                  "system": "http://loinc.org"
+                },
+                {
+                  "code": "DBP",
+                  "system": "urn:medbench:lab"
+                }
+              ]
+            },
+            "valueQuantity": {
+              "unit": "mm[Hg]",
+              "value": 69
+            }
+          }
+        ],
+        "effectiveDateTime": "2026-11-17T10:00:00Z",
+        "id": "obs-0012-11",
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "resourceType": "Observation",
+        "status": "final",
+        "subject": {
+          "reference": "Patient/pat-0012"
+        }
+      }
+    },
+    {
+      "resource": {
+        "author": [
+          {
+            "display": "Clinician (synthetic)"
+          }
+        ],
+        "content": [
+          {
+            "attachment": {
+              "contentType": "text/plain",
+              "data": "Q2xpbmljIG5vdGUgMjAyNi0xMS0xMy4gRGFuaWVsIEhlaWtraW5lbiB3YXMgc2VlbiBmb3Igc2Vhc29uYWwgYWxsZXJnaWVzLiBWaXRhbHM6IEJQIDEyMi82OSBtbUhnLiBQYXRpZW50IGFsZXJ0IGFuZCBvcmllbnRlZC4gUGxhbjogc3RhcnQgYW50aWhpc3RhbWluZTsgYXZvaWQgdHJpZ2dlcnMu"
+            }
+          }
+        ],
+        "date": "2026-11-13T10:00:00Z",
+        "id": "doc-0012-01",
+        "meta": {
+          "tag": [
+            {
+              "code": "synthetic",
+              "system": "urn:medbench"
+            }
+          ]
+        },
+        "resourceType": "DocumentReference",
+        "status": "current",
+        "subject": {
+          "reference": "Patient/pat-0012"
+        },
+        "type": {
+          "text": "Clinic note"
+        }
+      }
+    }
+  ],
+  "id": "bundle-pat-0012",
+  "meta": {
+    "tag": [
+      {
+        "code": "synthetic",
+        "system": "urn:medbench"
+      }
+    ]
+  },
+  "resourceType": "Bundle",
+  "type": "collection"
+}

@@ -1,0 +1,30 @@
+# secrets and keys
+.env
+.keys/
+*.pem
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+
+# experiment outputs (raw logs stay local; RESULTS.md and figures are committed)
+results/runs/
+results/junit.xml
+results/dev_servers.log
+.devservers.pid
+
+# thesis PDF: kept locally for reference; link to the public record instead
+docs/thesis.pdf
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+results/estimate.json

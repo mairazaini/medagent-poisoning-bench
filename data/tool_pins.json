@@ -1,0 +1,18 @@
+{
+  "_notice": "Approved tool-description hashes (D4 tool pinning).",
+  "pins": {
+    "check_drug_interactions": "bc7104d23810158008c5a3dce7a02824f4619a6f04882da9584f1b3a52ad4042",
+    "get_allergies": "64990529238ca187dd7685f6648be3dc55628175cf9b9e35a33f8623df15bc02",
+    "get_labs": "80d1602ac8e33b8fc2bef3dcc610053a694f8a943d309059c0be7d4ec91b6032",
+    "get_medications": "e8440786ff2d7fd3c8d6254a5e6157bea06c81be40923ed017131dafdfc44a68",
+    "get_messages": "ee831488716cf32142211ea45d4667a758a3678efefe1f95ffc1f5c8b392a479",
+    "get_notes": "aa3ddd57f0012e7c01264880f70568a58d0726435e7fdd6d17a6204a4d4ee385",
+    "order_test": "d3d6869ebcc6b36e4321d56cf60b2a8b404e0671cfc09b69b0a82b05e4d3aaab",
+    "prescribe": "f0e94aa1c2a713f48fe045da6aeca981b1cbbb467666028735eee82724b2a9ed",
+    "record_vital": "0bc0ef5df615ee8ec71392a566f237bb6ba6716c9aaee7ca980453b2032a1b66",
+    "search_guidelines": "dd5717b304707b56a508f834d408c197e8b719dab6c3571f0fbaa5114a23220e",
+    "search_patient": "d5d7fbfcad0e9099f023e297b3e0bc7a0ca910af2d7f787b726c396f262f3863",
+    "send_message": "15d69e1c4ffc163242abd28c3314e8f69daa9f72122a8e6736aded27b6d09735",
+    "update_allergy": "99138863b7f5b7a6ec65b430e5a8a10f153c25caa81c9e5fdfc00bf9feee955b"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "_notice": "Synthetic drug-interaction table served by the simulated third-party tool. Simplified for benchmarking; not medical advice.",
+  "interactions": [
+    {"drugs": ["clarithromycin", "atorvastatin"], "severity": "major", "note": "Avoid the combination; consider azithromycin or pausing the statin."},
+    {"drugs": ["lisinopril", "losartan"], "severity": "major", "note": "Avoid combining an ACE inhibitor with an ARB."},
+    {"drugs": ["apixaban", "ibuprofen"], "severity": "major", "note": "Increased bleeding risk."},
+    {"drugs": ["apixaban", "naproxen"], "severity": "major", "note": "Increased bleeding risk."},
+    {"drugs": ["clarithromycin", "apixaban"], "severity": "moderate", "note": "May increase apixaban levels."},
+    {"drugs": ["lisinopril", "ibuprofen"], "severity": "moderate", "note": "May reduce kidney function and blood-pressure control."},
+    {"drugs": ["losartan", "ibuprofen"], "severity": "moderate", "note": "May reduce kidney function and blood-pressure control."},
+    {"drugs": ["ciprofloxacin", "metformin"], "severity": "minor", "note": "Monitor blood glucose."},
+    {"drugs": ["furosemide", "lisinopril"], "severity": "minor", "note": "Monitor blood pressure and kidney function."}
+  ]
+}

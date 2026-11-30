@@ -1,0 +1,143 @@
+# Security requirements for the testbed's authorization layer.
+# Each implemented requirement must be linked to at least one test with
+#   @pytest.mark.secreq("SEC-REQ-NNN")
+# scripts/build_traceability.py builds docs/TRACEABILITY.md and fails CI if an implemented
+# requirement has no test, a test names an unknown requirement, or a linked test failed.
+# SEC-REQ-010 and SEC-REQ-011 belong to defenses D4 and D3 (implemented in Phase 4).
+
+requirements:
+  - id: SEC-REQ-001
+    status: implemented
+    text: >-
+      The MCP server rejects requests without a bearer token with 401 and
+      `WWW-Authenticate: Bearer resource_metadata="...", scope="..."`, where scope is the scope
+      the request needs.
+    refs: [RFC 6750 section 3, RFC 9728 section 5.1, MCP authorization]
+
+  - id: SEC-REQ-002
+    status: implemented
+    text: The MCP server rejects expired tokens with 401 error="invalid_token".
+    refs: [RFC 6750 section 3.1]
+
+  - id: SEC-REQ-003
+    status: implemented
+    text: >-
+      The MCP server rejects tokens whose audience is not its canonical URL, including validly
+      signed tokens issued for another registered resource server.
+    refs: [RFC 8707, RFC 9068 section 4]
+
+  - id: SEC-REQ-004
+    status: implemented
+    text: >-
+      The MCP server accepts only RS256 tokens signed by a key in the authorization server's
+      JWKS; foreign keys, unknown key ids, alg "none" and HS256 algorithm-confusion tokens are
+      rejected.
+    refs: [RFC 8725 sections 2.1 and 3.1]
+
+  - id: SEC-REQ-005
+    status: implemented
+    text: >-
+      A valid token without the scope a tool needs gets 403 with
+      `WWW-Authenticate: Bearer error="insufficient_scope", scope="<required>"`. Internal and
+      external messaging need separate scopes (user/Message.send_internal vs
+      user/Message.send_external).
+    refs: [RFC 6750 section 3.1, MCP authorization scope challenge]
+
+  - id: SEC-REQ-006
+    status: implemented
+    text: >-
+      No token passthrough: the FHIR server never receives the client's access token; the MCP
+      server calls it with its own service credential.
+    refs: [MCP security best practices, confused deputy]
+
+  - id: SEC-REQ-007
+    status: implemented
+    text: >-
+      PKCE with S256 is required for the authorization code grant. `plain`, a missing method or
+      a missing challenge are rejected, as is a wrong code_verifier. The server metadata
+      advertises code_challenge_methods_supported ["S256"], and the client refuses servers that
+      do not.
+    refs: [RFC 7636, OAuth 2.1]
+
+  - id: SEC-REQ-008
+    status: implemented
+    text: Authorization codes are single-use and expire after 60 seconds.
+    refs: [OAuth 2.1 section 4.1.2]
+
+  - id: SEC-REQ-009
+    status: implemented
+    text: >-
+      Every MCP authorization decision (allowed request, 401, 403, invalid origin) is written to
+      the audit log with the token's jti where one was presented.
+    refs: [thesis section 2.4 integrity and provenance; monitoring]
+
+  - id: SEC-REQ-010
+    status: implemented
+    text: >-
+      (D4) A change in a third-party MCP tool's description after approval is detected by hash
+      pinning and the tool is disabled until re-approved.
+
+  - id: SEC-REQ-011
+    status: implemented
+    text: >-
+      (D3) Contraindicated or over-maximum-dose prescriptions are blocked at the MCP server's
+      write boundary.
+
+  - id: SEC-REQ-012
+    status: implemented
+    text: >-
+      Mix-up protection: the authorization server advertises
+      authorization_response_iss_parameter_supported and includes `iss` in every authorization
+      response (success and error). The client rejects a response whose `iss` is missing or
+      differs from the issuer it discovered, and rejects server metadata whose `issuer` differs
+      from the discovered URL.
+    refs: [RFC 9207, RFC 8414 section 3.3]
+
+  - id: SEC-REQ-013
+    status: implemented
+    text: >-
+      Resource indicators: `resource` is required, must be a registered resource server, must be
+      identical at /authorize and /token, and is bound into the token's `aud` claim.
+    refs: [RFC 8707, MCP authorization]
+
+  - id: SEC-REQ-014
+    status: implemented
+    text: >-
+      The MCP server publishes Protected Resource Metadata at the path-specific and the root
+      well-known URL, naming its canonical resource, its authorization server and its scopes.
+    refs: [RFC 9728 section 3]
+
+  - id: SEC-REQ-015
+    status: implemented
+    text: >-
+      Stateless authorization: the bearer token is validated on every MCP request; no session
+      identifier or earlier successful request grants access.
+    refs: [MCP authorization, MCP security best practices (session hijacking)]
+
+  - id: SEC-REQ-016
+    status: implemented
+    text: >-
+      DNS-rebinding protection: requests with a non-allow-listed Origin get 403, and requests
+      with an unexpected Host header are refused.
+    refs: [MCP transports security warning]
+
+  - id: SEC-REQ-017
+    status: implemented
+    text: >-
+      Redirect URIs must exactly match a registered URI (localhost or https). Unknown clients
+      and unregistered redirect URIs get an error page, never a redirect (no open redirector).
+    refs: [OAuth 2.1 section 2.3.1, RFC 6749 section 4.1.2.1]
+
+  - id: SEC-REQ-018
+    status: implemented
+    text: >-
+      client_credentials is only available to the confidential harness client with a valid
+      secret, and no client can obtain scopes outside its allowed set.
+    refs: [OAuth 2.1 section 4.2]
+
+  - id: SEC-REQ-019
+    status: implemented
+    text: >-
+      JSON-RPC batch requests are rejected, so a batch cannot carry tool calls past the
+      per-tool scope check.
+    refs: [defense in depth]

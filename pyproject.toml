@@ -1,0 +1,67 @@
+[project]
+name = "medagent-poisoning-bench"
+version = "0.1.0"
+description = "Empirical poisoning testbed for a tool-using clinical LLM agent (synthetic FHIR records behind an OAuth-secured MCP server)."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Humaira Mohd Rozaini" }]
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "httpx>=0.27",
+    "pydantic>=2.9",
+    "mcp>=2.3,<3",
+    "pyjwt[crypto]>=2.9",
+    "cryptography>=43",
+    "rank-bm25>=0.2.2",
+    "openai>=1.50",
+    "pyyaml>=6.0",
+    "rich>=13.9",
+    "matplotlib>=3.9",
+    "scipy>=1.14",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.7",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/medbench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --strict-markers"
+markers = [
+    "secreq(id): links a test to a security requirement in requirements/security_requirements.yaml",
+    "integration: starts local servers",
+    "attacks: attack-suite tests with mock agents",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "scripts", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]
+"scripts/check_secrets.py" = ["S603", "S607", "S404"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+check_untyped_defs = false
