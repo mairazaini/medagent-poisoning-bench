@@ -212,9 +212,12 @@ def test_session_id_grants_nothing(fresh):
 
 @pytest.mark.secreq("SEC-REQ-015")
 def test_token_revalidated_on_every_request(fresh):
-    tok = signed_token(fresh, lifetime_s=1)
+    # exp is whole seconds and the server allows no leeway: give the first request a wide margin
+    # (slow filesystems), then wait until safely past the token's actual exp.
+    lifetime_s, iat = 5, int(time.time())
+    tok = signed_token(fresh, lifetime_s=lifetime_s, now=iat)
     assert rpc(fresh, "tools/list", token=tok).status_code == 200
-    time.sleep(1.2)
+    time.sleep(max(0.0, iat + lifetime_s + 1 - time.time()))
     assert rpc(fresh, "tools/list", token=tok).status_code == 401
 
 

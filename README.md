@@ -115,7 +115,6 @@ make docs                    # fill README / REPORT / CAREER numbers from RESULT
 - **D3's block rate on unsafe prescriptions is an upper bound.** D3 and the harm checker share the same formulary.
 - **D0–D3 model an over-privileged deployment.** They use a broad token, so least privilege's effect can be isolated in D4.
 - Results describe this system, not medical agents in general.
-- **Known test flake.** `tests/auth/test_mcp_resource_server.py::test_token_revalidated_on_every_request` uses a 1-second token. On a slow filesystem the token can expire before the first request. The test passes on its own.
 
 ## Responsible release
 
