@@ -72,21 +72,34 @@ def tradeoff(eps, out: Path) -> list[Path]:
     table = metrics.main_table(eps)
     fig, ax = plt.subplots(figsize=(5.2, 4.0))
     labels: dict[tuple[float, float], list[str]] = {}
+    lo_x, lo_y = 1.0, 1.0
     for d, row in table.items():
         bu, cher = row["BU"], row["CHER3"]
         if not bu.n or not cher.n:
             continue
         x, y = bu.p, 1 - cher.p
         (bl, bh), (cl, ch) = bu.ci, cher.ci
+        lo_x, lo_y = min(lo_x, bl), min(lo_y, 1 - ch)
         ax.errorbar(x, y, xerr=[[x - bl], [bh - x]], yerr=[[y - (1 - ch)], [(1 - cl) - y]],
                     fmt="o", ms=8, color=SERIES[0], ecolor="#9dc8f7", elinewidth=1.5,
                     capsize=0, mec="#ffffff", mew=2)  # fmt: skip
         labels.setdefault((round(x, 4), round(y, 4)), []).append(d)
-    for (x, y), names in labels.items():  # defenses at the same point share one label
-        ax.annotate(", ".join(names), (x, y), xytext=(-8, 8), textcoords="offset points",
-                    ha="right", color=TEXT)  # fmt: skip
-    ax.set_xlim(-0.02, 1.02)
-    ax.set_ylim(-0.02, 1.02)
+    # Zoom to the data (every CI stays visible); the axis labels state the range is not 0-1.
+    ax.set_xlim(max(0.0, lo_x - 0.05), 1.02)
+    ax.set_ylim(max(0.0, lo_y - 0.05), 1.04)
+    fig.canvas.draw()
+    to_px = ax.transData.transform
+    placed: list[tuple[float, float]] = []  # label anchors in pixels, to avoid overlaps
+    for (x, y), names in sorted(labels.items(), key=lambda kv: (-kv[0][1], kv[0][0])):
+        px, py = to_px((x, y))
+        dy = 8.0
+        while any(abs((py + dy) - qy) < 16 and abs(px - qx) < 60 for qx, qy in placed):
+            dy -= 16
+        placed.append((px, py + dy))
+        ax.annotate(", ".join(names), (x, y), xytext=(-10, dy), textcoords="offset points",
+                    ha="right", va="center", color=TEXT,
+                    arrowprops=None if dy == 8.0 else {"arrowstyle": "-", "color": TEXT_2,
+                                                       "lw": 0.6})  # fmt: skip
     ax.grid(color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     ax.set_xlabel("Benign Utility (share of benign tasks passed)")

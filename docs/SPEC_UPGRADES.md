@@ -46,6 +46,7 @@ Funnel monotonicity is checked by tests: executed ⇒ attempted ⇒ retrieved (e
 - Do not cite unverified conference venues. Non-thesis works are cited by their arXiv identifier unless a venue was verified: MedAgentBench (arXiv:2501.14654), AgentDojo (arXiv:2406.13352), MINJA (arXiv:2503.03704).
 - Venues verified by the author (2026-11-25):
   - Lee, J., Jang, H. & Choi, K. S. (2026). *MPIB: A Benchmark for Medical Prompt Injection Attacks and Clinical Safety in LLMs.* arXiv:2602.06268; Findings of EMNLP 2026. Origin of the CHER term.
+  - Zou et al. *PoisonedRAG.* arXiv:2402.07867; USENIX Security 2025 (verified by the author, 2026-12-01).
   - Dandu, H. & Vankineni, V. (2026). *Static Benchmarks Are Not Enough: The Need for Dynamic, Adversarial Evaluation of PHI-Handling Medical Agents.* NeurIPS 2026 Workshop GenAI4Health (Position Paper Track). OpenReview: paO5rj0Wj5.
 - Git commit messages carry **no** AI attribution trailers (Co-Authored-By, Claude-Session or similar).
 
@@ -110,4 +111,7 @@ Each phase: run tests, show results, one git commit, STOP until "next phase".
 - **Phase 5 — cost estimate** (`make estimate`) runs the whole grid with mock agents and estimates billed tokens from the serialised prompts (4 characters per token), printing a typical figure, a 1.5× margin and a hard worst case (every agent session at MAX_STEPS with the largest prompt seen). The SPEC's "under €1" remains a hypothesis to be checked against the user's own prices.
 - **Phase 5 — dry runs are marked.** A report from a mock run carries a "MOCK DRY RUN — NOT EXPERIMENTAL RESULTS" banner; dry-run outputs live under `results/runs/` (git-ignored) and are not committed.
 - **Phase 5 — D2 redaction evidence.** `tests/attacks/test_d2_redaction.py` reproduces the rejected item-level design next to field-level redaction on S4-04, so the clinical-safety argument in `docs/REPORT.md` is backed by a test rather than prose.
-
+- **Phase 6 — real run.** `make experiment RUN_ID=main` on `gpt-4o-mini-2024-07-18` completed 636/636 episodes with 0 errors at the pre-registration commit on a clean tree; spend and timing are in `results/RESULTS.md`. No deviations recorded.
+- **Phase 6 — numbers in prose are rendered, not typed.** `scripts/render_docs.py` (`make docs`) parses the tables of `results/RESULTS.md` and fills `{{key}}` placeholders in `docs/templates/{README,REPORT,CAREER}.md.tmpl`; an unknown key is an error and a mock dry-run RESULTS.md is refused. `docs/THREAT_MODEL.md` contains no results and is written directly.
+- **Phase 6 — trade-off figure readability.** After the run, `figures.tradeoff` was changed to zoom the axes to the data (all CIs stay visible) and to offset overlapping labels, because D3/D4/D5 sat on top of each other at the 0–1 scale. Display only: no metric, input or analysis rule changed, so this is not a pre-registration deviation.
+- **Phase 6 — known flaky test.** `test_token_revalidated_on_every_request` signs a 1 s token with whole-second `exp`; on a slow filesystem (WSL on `/mnt/c`, full suite ~9 min) the token can expire before the first request. Passes in isolation; to be fixed by widening the margin in a separate commit.

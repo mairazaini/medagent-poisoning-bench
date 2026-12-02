@@ -5,7 +5,7 @@ UV ?= uv
 PY := $(UV) run python
 
 .PHONY: help setup data lint format test check-secrets dev-up dev-down traceability \
-        pins d2-fpr check-llm estimate experiment report dry-run clean
+        pins d2-fpr check-llm estimate experiment report docs dry-run clean
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
@@ -69,6 +69,9 @@ experiment:  ## Run (or resume) the pre-registered grid: make experiment RUN_ID=
 report:  ## Build results/RESULTS.md + results/figures from a run: make report RUN_ID=main
 	@test -n "$(RUN_ID)" || (echo "usage: make report RUN_ID=<name>"; exit 2)
 	$(PY) -m medbench.analysis.report --run-id $(RUN_ID) --out results/RESULTS.md
+
+docs:  ## Fill README, docs/REPORT.md and docs/CAREER.md numbers from results/RESULTS.md
+	$(PY) scripts/render_docs.py
 
 dry-run:  ## Full grid with mock agents (no LLM, no cost) -> results/runs/dryrun/RESULTS.md
 	PROVIDER=mock $(PY) -m medbench.runner.experiment --run-id dryrun --mock naive

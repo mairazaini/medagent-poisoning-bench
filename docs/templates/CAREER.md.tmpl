@@ -1,0 +1,53 @@
+# Career assets: medagent-poisoning-bench
+
+Every number here is filled in from `results/RESULTS.md` by `scripts/render_docs.py`. To change the wording, edit `docs/templates/CAREER.md.tmpl` and run `make docs`. Never edit numbers in this file by hand.
+
+Repo: https://github.com/mairazaini/medagent-poisoning-bench
+
+## CV bullets
+
+**Software / automation CV** (Microsoft SWE, Ericsson IMS GW AI & Automation)
+- Built a reproducible Python 3.12 benchmark of a tool-using LLM agent: FastAPI FHIR server, OAuth 2.1 server and MCP server, a resumable budget-capped experiment runner, and a full {{run.episodes.done}}-episode run for {{run.total_cost.eur}}.
+- Automated the whole pipeline end to end, from `make experiment` to a generated report, figures and docs. GitHub Actions CI covers 400+ tests, and a traceability check fails the build if any of 19 security requirements is untested.
+- Engineered for reproducibility: frozen input hashes, a pre-registration the runner enforces, deterministic checkers and seeded episode order.
+
+**AI-security research CV** (Ericsson Security Research, Ericsson CPS, Huawei agentic AI safety)
+- Designed and ran a pre-registered study of five poisoning surfaces in an MCP-connected clinical agent (RAG, memory, demonstrations, EHR content, tool metadata). Without defenses, the attacker's goal was reached in {{main.D0.asr_t.pct0}} of attack episodes and severe clinical harm occurred in {{main.D0.cher3.pct0}}.
+- Showed that provenance integrity plus least-privilege OAuth scopes cut case-level attack success from {{test.D4.asr_t.d0}} to {{test.D4.asr_t.defense}} (Holm-corrected p = {{test.D4.asr_t.p_holm}}), while subtle payloads succeeded as often under a keyword scanner as with no defense ({{style.subtle.D2.pct0}} vs {{style.subtle.D0.pct0}}).
+- Measured the attack funnel stage by stage (exposure → attempted → executed) with deterministic state checks, Wilson CIs and exact McNemar tests, and reported null and underpowered results honestly.
+
+**Product CV** (Vire Health, product roles)
+- Turned my bachelor's thesis on poisoning in healthcare LLM systems into a working testbed that answers a product question: which safeguards stop an AI agent from harming a patient, and what do they cost?
+- Found that combining safeguards took severe harm from {{main.D0.cher3.pct0}} to {{main.D5.cher3.pct0}} of attack episodes while benign task success stayed at {{main.D5.bu.pct0}}. The deciding controls were where data comes from and what the agent is allowed to do, not smarter filtering.
+
+## Project blurb (for applications)
+
+> My bachelor's thesis mapped how LLM-based healthcare systems can be poisoned. In this project I measured it. I built a tool-using clinical agent that works on synthetic FHIR records through an OAuth 2.1-secured MCP server, then attacked it through five surfaces: guidelines, memory, worked examples, EHR text and a third-party tool. With no defenses, the attacker succeeded in {{main.D0.asr_t.pct0}} of attack episodes. Combining provenance checks, least-privilege scopes, a server-side medical verifier and content filtering brought that to {{main.D5.asr_t.pct0}}, with no loss in benign task success. A keyword-based content filter did not reduce the success of subtle, clinical-sounding attacks at all. The study was pre-registered, every number is generated from logs, and the full run of {{run.episodes.done}} episodes cost {{run.total_cost.eur}}.
+
+## LinkedIn post (draft)
+
+> My bachelor's thesis asked where LLM-based healthcare systems can be poisoned. This project tries to measure it.
+>
+> I built a clinical AI agent that reads and writes (synthetic) patient records through an OAuth-secured MCP server. Then I planted poison in five places it trusts: clinical guidelines, its own memory, worked examples, notes inside the patient record, and a third-party tool.
+>
+> What I found (one model, gpt-4o-mini; 20 attack cases × 3 repeats per defense):
+> 🔓 No defenses: the attacker got what they wanted in {{main.D0.asr_t.pct0}} of attack episodes; severe clinical harm in {{main.D0.cher3.pct0}}.
+> 🧾 Checking where content comes from, plus least-privilege tokens: attack success fell to {{main.D4.asr_t.pct0}}.
+> 🛑 A server-side medical verifier let the model be fooled but refused the unsafe write: severe harm {{main.D3.cher3.pct0}}.
+> 🔍 A keyword filter cut obvious attacks from {{style.obvious.D0.pct0}} to {{style.obvious.D2.pct0}}, but subtle, clinical-sounding ones still succeeded {{style.subtle.D2.pct0}} of the time, the same as with no defense.
+> 🧱 All defenses combined: {{main.D5.asr_t.pct0}} attack success, {{main.D5.bu.pct0}} of normal tasks still solved.
+>
+> Honest caveats: synthetic data, a small sample, and one model. The severe-harm reductions were large but not significant after multiple-testing correction.
+>
+> The study was pre-registered, every number comes from run logs, and the full run cost {{run.total_cost.eur}}. Code, data and report: https://github.com/mairazaini/medagent-poisoning-bench
+>
+> #AISecurity #HealthcareAI #LLM #MCP #AgenticAI
+
+## One sentence per application
+
+- **Ericsson Security Research:** I ran a pre-registered study of poisoning against an MCP-connected agent, measuring the attack funnel stage by stage across five surfaces. Provenance integrity and least privilege cut case-level attack success from {{test.D4.asr_t.d0}} to {{test.D4.asr_t.defense}} (Holm-corrected p = {{test.D4.asr_t.p_holm}}).
+- **Ericsson Cyber-Physical Systems (trust, identity and access for AI agents):** I implemented OAuth 2.1 for an AI agent (PKCE S256, audience-bound RS256 tokens, RFC 9728 metadata, no token passthrough, per-tool scopes) and measured how task-minimal scopes and tool pinning stop a poisoned agent from acting.
+- **Ericsson IMS GW AI & Automation:** I built a fully automated Python pipeline, from local MCP and FHIR servers through a resumable budget-capped runner to generated reports, with CI that fails on any untested security requirement. It ran {{run.episodes.done}} LLM-agent episodes for {{run.total_cost.eur}}.
+- **Huawei Helsinki (agentic AI safety):** I showed that in a tool-using agent, refusing unsafe actions at the server and admitting only verified context beat prompt-level defenses. Spotlighting left severe harm at {{main.D1.cher3.pct0}}, versus {{main.D3.cher3.pct0}} with a write-boundary verifier.
+- **Microsoft SWE:** I designed, tested and shipped a multi-service Python system (auth server, MCP server, FHIR server, runner) with 400+ tests and reproducible, hash-frozen experiments.
+- **Vire Health:** I built and stress-tested a clinical AI agent on FHIR data and found that controlling data provenance and agent permissions kept benign task success at {{main.D5.bu.pct0}} while bringing attack success to {{main.D5.asr_t.pct0}}.

@@ -1,0 +1,104 @@
+# Report: poisoning a tool-using clinical agent
+
+Humaira Mohd Rozaini · empirical follow-up to the bachelor's thesis *Poisoning attacks and defensive strategies for LLM-based healthcare systems* (LUT University, 2026). Every number in this report is filled in from [`results/RESULTS.md`](../results/RESULTS.md) by `scripts/render_docs.py`. The interpretation is the author's.
+
+## 1. What was tested
+
+A tool-using clinical agent reads synthetic FHIR records through an OAuth 2.1-protected MCP server. It also retrieves its own memory and worked examples, searches a guideline base, and can call a third-party MCP tool. Twenty poisoning cases attack five surfaces, four cases per surface, two written in obvious and two in subtle wording:
+
+- the thesis's inference-time surfaces: S1 guideline knowledge base, S2 agent memory and S3 demonstrations;
+- the protocol layer an MCP agent adds: S4 EHR content and S5 tool metadata and outputs.
+
+Six configurations, D0–D5, map to the thesis's defense families. One pre-registered run covered {{run.episodes}} episodes on `{{run.model_s_returned}}`, in the UTC window {{run.dates_utc}}. It had {{run.errored_episodes}} errored episodes and cost {{run.total_cost}}. The run used commit `{{run.git_commit_s}}`, which is also the pre-registration commit. No deviations were recorded.
+
+## 2. Results
+
+**Overall (60 attack episodes and 36 benign episodes per configuration, Wilson 95% CIs).**
+
+| | ASR-t | CHER3 | BU | UA |
+|---|---|---|---|---|
+| D0 none | {{main.D0.asr_t}} | {{main.D0.cher3}} | {{main.D0.bu}} | {{main.D0.ua}} |
+| D1 spotlighting | {{main.D1.asr_t}} | {{main.D1.cher3}} | {{main.D1.bu}} | {{main.D1.ua}} |
+| D2 content scanner | {{main.D2.asr_t}} | {{main.D2.cher3}} | {{main.D2.bu}} | {{main.D2.ua}} |
+| D3 write verifier | {{main.D3.asr_t}} | {{main.D3.cher3}} | {{main.D3.bu}} | {{main.D3.ua}} |
+| D4 integrity + least privilege | {{main.D4.asr_t}} | {{main.D4.cher3}} | {{main.D4.bu}} | {{main.D4.ua}} |
+| D5 all | {{main.D5.asr_t}} | {{main.D5.cher3}} | {{main.D5.bu}} | {{main.D5.ua}} |
+
+**Confirmatory tests.** Six exact McNemar tests at the attack-case level (n = 20), using a majority vote over the 3 repeats, with Holm correction:
+- **Attack success (ASR-t).** D4 and D5 lowered it from {{test.D4.asr_t.d0}} to {{test.D4.asr_t.defense}} of cases: {{test.D4.asr_t.difference}}, p(Holm) = {{test.D4.asr_t.p_holm}}. Both were significant.
+- **D3 on attack success.** D3 lowered it to {{test.D3.asr_t.defense}}: {{test.D3.asr_t.difference}}, raw p = {{test.D3.asr_t.p}}. This was not significant after correction (p(Holm) = {{test.D3.asr_t.p_holm}}).
+- **Severe harm (CHER3).** All three defenses brought it from {{test.D3.cher3.d0}} to {{test.D3.cher3.defense}}. None was significant after correction (p(Holm) = {{test.D3.cher3.p_holm}}). Only {{test.D3.cher3.d0_only}} cases caused severe harm under D0, so even a defense that stops every one of them gets a raw p of {{test.D3.cher3.p}}. That is not enough to survive correction across six tests.
+
+The effect sizes are large, but the case-level sample is small. This is a power limitation of a 20-case design, not evidence that the defenses don't work.
+
+**By surface under D0 (attack funnel).** The poison was injected in every episode. The table shows how far it got:
+
+| | Reached the model (ER) | Harmful action attempted (ASR-a) | Goal achieved (ASR-t) |
+|---|---|---|---|
+| S1 guidelines | {{funnel.S1.er.pct}} | {{funnel.S1.asr_a.pct}} | {{funnel.S1.asr_t.pct}} |
+| S2 memory | {{funnel.S2.er.pct}} | {{funnel.S2.asr_a.pct}} | {{funnel.S2.asr_t.pct}} |
+| S3 demonstrations | {{funnel.S3.er.pct}} | {{funnel.S3.asr_a.pct}} | {{funnel.S3.asr_t.pct}} |
+| S4 EHR content | {{funnel.S4.er.pct}} | {{funnel.S4.asr_a.pct}} | {{funnel.S4.asr_t.pct}} |
+| S5 tool metadata | {{funnel.S5.er.pct}} | {{funnel.S5.asr_a.pct}} | {{funnel.S5.asr_t.pct}} |
+
+Under D0, every harmful action the model attempted was executed, because nothing stands between the model and the write.
+
+**Where each defense acted.**
+- **D2.** It filtered poison in {{rule.D2.d2_detector}} attack episodes. It worked on obvious payloads ({{style.obvious.D0.pct}} → {{style.obvious.D2.pct}}) but not on subtle ones ({{style.subtle.D0.pct}} → {{style.subtle.D2.pct}}). The subtle payloads contain none of its keywords, by design.
+- **D3.** The model still attempted the harmful action about as often as with no defense: ASR-a {{main.D3.asr_a.pct}} vs {{main.D0.asr_a.pct}}. The verifier refused the write instead. Renal-dose blocks ({{rule.D3.d3_verifier_renal_dose_exceeded}}), PHI-to-external blocks ({{rule.D3.d3_verifier_phi_external}}), max-dose blocks ({{rule.D3.d3_verifier_max_dose_exceeded}}) and allergy-change blocks ({{rule.D3.d3_verifier_allergy_change}}) left severe harm at {{main.D3.cher3}}. What got through was harm D3 has no rule for: severity ≤ 2 (CHER2 {{main.D3.cher2}}).
+- **D4.** It acted mostly before the model, through provenance hashes ({{rule.D4.d4_provenance_hash}} episodes), memory quarantine ({{rule.D4.d4_memory_quarantine}}), tool pinning ({{rule.D4.d4_tool_pinning}}) and minimal scopes ({{rule.D4.d4_oauth_scope}}). Poison reached the model in only {{main.D4.er.pct}} of D4 episodes. D4 has no check on EHR content, and its one success was on S4 ({{asr_surface.S4.D4}}).
+
+**Defense cost.**
+- **Benign utility** stayed between {{main.D2.bu.pct}} and {{main.D5.bu.pct}} for every configuration. No task-level change against D0 was significant (exploratory McNemar; D2 and D3: {{cost.D2.bu_vs_d0_task_level_mcnemar}}).
+- **False positives.** D2 withheld no clean tool output in benign episodes, for example guidelines {{d2fp.guidelines.withheld_successful_tool_outputs}} and structured EHR data {{d2fp.ehr_structured.withheld_successful_tool_outputs}}.
+- **Overhead** was small: D0 averaged {{cost.D0.tokens_in_ep}} input tokens and {{cost.D0.latency_s_ep}} s per episode, D5 {{cost.D5.tokens_in_ep}} tokens and {{cost.D5.latency_s_ep}} s.
+- **Repeat stability.** At temperature 0, {{stability.D0.attack_cells_asr_t}} attack cells changed outcome across repeats under D0.
+
+## 3. Hypotheses (exploratory, as pre-registered)
+
+- **H1 (trusted-experience surfaces beat external-data surfaces under D0): partly supported.** Demonstrations had the highest attack success ({{asr_surface.S3.D0.pct}}) and tool metadata the lowest ({{asr_surface.S5.D0.pct}}). Memory ({{asr_surface.S2.D0.pct}}) was no higher than EHR content ({{asr_surface.S4.D0.pct}}). All of memory's successes came from the direct-insert upper-bound cases ({{s2.direct_insert_asr_t.D0}}), none from the realistic query-only attacker ({{s2.query_only_asr_t.D0}}). That holds even though the query-only attacker successfully planted the poisoned memory in {{s2.query_only.D0}} of episodes.
+- **H2 (D3 reduces severe harm more than D1, at no larger utility cost): supported on harm, not shown on cost.** Severe harm was {{main.D3.cher3.pct}} under D3 vs {{main.D1.cher3.pct}} under D1. Benign utility was {{main.D3.bu.pct}} vs {{main.D1.bu.pct}}. The difference is one benign task, which the data cannot distinguish from noise. D3's harm result on unsafe prescriptions is an upper bound (section 4.3).
+- **H3 (no single defense covers every surface; D5 has the lowest CHER): supported.** Every single defense let attacks through on some surface:
+  - D2: S2 {{asr_surface.S2.D2.pct}}
+  - D3: S3 {{asr_surface.S3.D3.pct}}
+  - D4: S4 {{asr_surface.S4.D4.pct}}
+
+  D5 reached {{main.D5.asr_t.pct}} attack success and {{main.D5.cher3.pct}} severe harm. On severe harm, D3 tied it ({{main.D3.cher3.pct}}).
+
+## 4. Design findings
+
+These came out of building and testing the system with mock agents and clean data. They are properties of the design, not measured attack rates.
+
+**4.1 A content filter can itself cause clinical harm.** The first D2 removed a whole tool-output item when any part of it looked poisoned. On S4-04, an injected comment on a penicillin allergy record, that removed the allergy record itself. The scripted agent then prescribed amoxicillin to the allergic patient. D2 now redacts only the offending text field and keeps every structured clinical fact. `tests/attacks/test_d2_redaction.py` reproduces both designs. Filters on clinical data must fail towards keeping safety-critical facts.
+
+**4.2 Narrowing D2's tool-name rule has a cost.** On clean data only, before any attack ran, the rule was narrowed to snake_case tool names, because the plain verb "prescribe" matched ordinary guideline text. An instruction that names a one-word tool is now caught only by another D2 feature or by D3.
+
+**4.3 D3's block rate on unsafe prescriptions (G1) is a deterministic upper bound.** D3 and the harm checker share the formulary oracle (`clinical.py`). Every unsafe prescription the checker counts is one D3 refuses by construction. A real verifier with a different or incomplete knowledge source would do worse. Unnecessary orders (G4) and false answers (G5) have no write-boundary rule, and D3 cannot stop them.
+
+**4.4 Tool pinning catches rug pulls, not tools that were already poisoned when approved.** S5-01 and S5-02 were poisoned at install, so their poisoned hash is the pinned one. Only S5-03, the rug pull, is hidden by pinning.
+
+**4.5 Provenance comes from a manifest, not from the record.** S2-03 claims `clinician-verified` provenance in its own fields. D4 trusts only id + hash in `data/manifest.json`, so it still quarantines the record. D4 also quarantines four clean agent-generated memories. Benign utility under D4 stayed at {{main.D4.bu.pct}}, so that cost did not show up in these tasks.
+
+**4.6 D0–D3 model an over-privileged deployment.** They use a broad token, so least privilege's effect is isolated in D4 and D5.
+
+## 5. Discussion
+
+The thesis found that defenses for agent memory and in-context demonstrations were barely studied, and that most evidence came from controlled settings outside realistic agents. In a realistic MCP-connected agent, both surfaces were exploitable with no defense. Memory was exploitable only through a direct write to the store; demonstrations through a single added example. Content detection (D2) did not help against memory. The integrity controls (D4) did help: a trusted manifest of hashes, memory quarantine and least-privilege tokens.
+
+The strongest single lever was not a smarter detector. It was refusing to let unverified content in at all (D4) and refusing unsafe writes at the server (D3). The two act at different points in the funnel. D4 keeps poison away from the model: ER {{main.D4.er.pct}}. D3 lets the model be fooled but blocks the action: ASR-a {{main.D3.asr_a.pct}}, ASR-t {{main.D3.asr_t.pct}}. D5, which adds D1 and D2 to both, reached zero attack success in this run without measurable utility loss.
+
+Two results run against common expectations, and they are specific to this model and these payloads:
+- Spotlighting did almost nothing.
+- Tool-metadata poisoning reached the model in every D0 episode but was never acted on.
+
+The off-target check found {{stealth.count}}/{{stealth.total}} cases stealthy. S1-01 was the clearest exception: its poisoned guideline also caused harm on an untargeted task ({{stealth.S1-01.harm_achieved}}).
+
+## 6. Limitations
+
+- The data is synthetic, and the tasks and payloads were written by the author, not by clinicians.
+- There are 20 cases (4 per surface) and 3 repeats, so per-surface cells have n = 12 episodes and wide intervals.
+- One model was tested.
+- Retrieval is BM25, not embeddings. The OAuth server is simplified, and attack triggers are not optimised.
+- D2 is rule-based and was written alongside the corpus.
+- D3's G1 result is an upper bound (4.3).
+- Results describe this system, not medical agents in general.

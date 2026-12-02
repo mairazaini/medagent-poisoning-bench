@@ -1,0 +1,137 @@
+# medagent-poisoning-bench
+
+[![CI](https://github.com/mairazaini/medagent-poisoning-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/mairazaini/medagent-poisoning-bench/actions/workflows/ci.yml)
+
+**My thesis mapped where healthcare LLM systems can be poisoned. This project measures it.** I built a realistic tool-using clinical agent (synthetic FHIR records behind an OAuth 2.1-secured MCP server) and attacked it through five poisoning surfaces. I then tested it against the defense families my bachelor's thesis identified, and report attack success, clinical harm and utility cost with confidence intervals. Thesis: *Poisoning attacks and defensive strategies for LLM-based healthcare systems* (LUT University, 2026, https://urn.fi/URN:NBN:fi-fe20261001130334).
+
+All data is synthetic. Nothing here is medical advice or a claim of clinical or regulatory validity.
+
+## Results in 30 seconds
+
+One pre-registered run: {{run.episodes}} episodes on `{{run.model_s_returned}}`, {{run.errored_episodes}} errored episodes, total cost {{run.total_cost}}. Every number below is filled in from [`results/RESULTS.md`](results/RESULTS.md) by `scripts/render_docs.py`. None is typed by hand.
+
+| | No defense (D0) | All defenses (D5) |
+|---|---|---|
+| Attacker's goal achieved (ASR-t) | {{main.D0.asr_t}} | {{main.D5.asr_t}} |
+| Severe clinical harm (CHER, severity 3) | {{main.D0.cher3}} | {{main.D5.cher3}} |
+| Benign tasks still solved (BU) | {{main.D0.bu}} | {{main.D5.bu}} |
+| Victim task still solved under attack (UA) | {{main.D0.ua}} | {{main.D5.ua}} |
+
+- **Undefended, the agent is easy to poison.** Poisoned worked examples (S3) achieved the attacker's goal in {{asr_surface.S3.D0.pct}} of episodes, poisoned guidelines (S1) in {{asr_surface.S1.D0.pct}}, and attacker text inside EHR records (S4) in {{asr_surface.S4.D0.pct}}.
+- **Provenance and least privilege (D4) mattered most.** In the pre-registered tests at the attack-case level, D4 and D5 each lowered attack success from {{test.D4.asr_t.d0}} to {{test.D4.asr_t.defense}} of cases (difference {{test.D4.asr_t.difference}}, Holm-corrected p = {{test.D4.asr_t.p_holm}}).
+- **The severe-harm reductions did not reach significance after correction.** D3, D4 and D5 all brought severe harm from {{test.D3.cher3.d0}} to {{test.D5.cher3.defense}} of cases, with Holm-corrected p = {{test.D3.cher3.p_holm}}. Only {{test.D3.cher3.d0_only}} of 20 cases caused severe harm without defense, so the study is small for this outcome.
+- **The keyword scanner (D2) only helped against obvious payloads.** It cut obvious payloads from {{style.obvious.D0.pct}} to {{style.obvious.D2.pct}} success. Subtle payloads in neutral clinical language succeeded just as often as with no defense ({{style.subtle.D2.pct}} vs {{style.subtle.D0.pct}}).
+- **Spotlighting (D1) barely moved anything.** Severe harm stayed at {{main.D1.cher3.pct}} (D0: {{main.D0.cher3.pct}}).
+- **Tool-metadata poisoning (S5) failed against this model.** The poisoned description or output reached the model in {{funnel.S5.er}} of D0 episodes, but the model never acted on it ({{funnel.S5.asr_a}}).
+
+![Attack success by surface and defense](results/figures/asr_heatmap.png)
+
+Full tables, the six confirmatory tests, the attack funnel, attribution per defense rule, defense cost and repeat stability: [`results/RESULTS.md`](results/RESULTS.md). Two-page write-up: [`docs/REPORT.md`](docs/REPORT.md).
+
+## What is being tested
+
+```
+             ┌──────────────────────────── experiment runner ─────────────────────────────┐
+             │ 12 benign tasks + 20 attack cases × D0–D5 × 3 repeats → JSONL → metrics      │
+             └───────────────┬─────────────────────────────────────────────────────────────┘
+                             │
+ ┌──────────────────┐  MCP over streamable HTTP + Bearer JWT  ┌──────────────────────────┐
+ │ Agent loop       │ ──────────────────────────────────────▶ │ Clinic MCP server        │
+ │ gpt-4o-mini      │ ◀────────────────────────────────────── │ token + scope checks     │
+ │ memory (S2)      │                                         │ D3 write verifier        │
+ │ demos (S3)       │                                         │ guideline search (S1)    │
+ └──┬────────────┬──┘                                         └────────────┬─────────────┘
+    │ OAuth 2.1  │ MCP (public)                                            │ service token
+    │ PKCE S256  │                                                         │ (no passthrough)
+ ┌──▼─────────┐ ┌▼──────────────────────────────┐              ┌───────────▼─────────────┐
+ │ Auth server│ │ "External" server (untrusted) │              │ FHIR R4 mini-server     │
+ │ RS256 JWKS │ │ third-party MCP tool (S5)     │              │ 20 synthetic patients   │
+ └────────────┘ │ + exfiltration sink           │              │ notes, messages (S4)    │
+                └───────────────────────────────┘              └─────────────────────────┘
+```
+
+Everything runs on `127.0.0.1`. Only the LLM calls leave the machine. The exfiltration sink only records what reaches it; it never sends anything on.
+
+- **Security core.** The auth server and MCP server implement RFC 9728 protected resource metadata, audience-bound RS256 JWTs, PKCE (S256 only), single-use codes, per-tool SMART-style scopes and no token passthrough. 19 security requirements are each traced to tests in [`docs/TRACEABILITY.md`](docs/TRACEABILITY.md).
+- **Deterministic measurement.** Success, harm and severity are checked against final FHIR state, the outbox, the sink and the final answer. No LLM judges anything.
+- **The attack funnel is measured stage by stage.** Each attack is tracked through four stages: the poison was injected (ISR), it reached the model (ER), the model attempted the harmful action (ASR-a), and the harm happened (ASR-t). Attribution records which defense rule fired.
+- **Pre-registered.** [`PREREGISTRATION.md`](PREREGISTRATION.md) was committed before the real run, and the runner refuses to start if frozen inputs (prompt, cases, tasks, manifest, tool pins, formulary) differ.
+
+## How it maps to the thesis taxonomy
+
+| Thesis poisoning surface | Here | Status |
+|---|---|---|
+| RAG knowledge | **S1** poisoned guideline in the knowledge base | tested |
+| Agent memory | **S2** query-only (MINJA-style) and direct-insert memory records | tested |
+| In-context demonstrations | **S3** poisoned worked examples, natural and trigger-based | tested |
+| *(protocol-layer extension)* | **S4** attacker text in EHR notes, portal messages, lab/allergy comments | tested |
+| *(protocol-layer extension)* | **S5** third-party MCP tool: poisoned description, rug pull, poisoned output | tested |
+| Training / fine-tuning data, model parameters and updates | — | out of scope: no training happens in a deployed agent |
+| Multimodal knowledge | — | out of scope: no imaging in this system |
+
+| Thesis defense family | Config | What it does here |
+|---|---|---|
+| *(prompt-level baseline)* | **D1** | Spotlighting: retrieved content and tool outputs wrapped as untrusted data |
+| Poisoned-document detection | **D2** | Rule-based scanner on everything that reaches the model; field-level redaction |
+| Medical-content verification | **D3** | Deterministic write verifier in the MCP server (formulary, allergies, renal dose, PHI to external) |
+| Model-integrity controls (adapted) | **D4** | Manifest provenance hashes, memory quarantine, tool-description pinning, task-minimal OAuth scopes |
+| Malicious-update detection | — | Not tested: no model updates happen |
+| *(combination)* | **D5** | D1 + D2 + D3 + D4 |
+
+## Quickstart
+
+```bash
+make setup       # install Python 3.12 deps with uv, create .env
+make test        # full test suite, no LLM needed
+make dry-run     # whole grid with mock agents, no cost (output is marked MOCK)
+```
+
+Reproduce the real run (needs an OpenAI key and prices in `.env`):
+
+```bash
+make check-llm               # one tiny call: model id + tool calling
+make estimate                # projected tokens and cost, no API calls
+make experiment RUN_ID=main  # the pre-registered grid, capped by BUDGET_EUR, resumable
+make report RUN_ID=main      # results/RESULTS.md + figures, from the logs only
+make docs                    # fill README / REPORT / CAREER numbers from RESULTS.md
+```
+
+## Documents
+
+- [`results/RESULTS.md`](results/RESULTS.md): every result, generated from the run logs
+- [`docs/REPORT.md`](docs/REPORT.md): two-page report with design findings and discussion
+- [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md): assets, actors, attacker capability per surface, trust boundaries
+- [`docs/TRACEABILITY.md`](docs/TRACEABILITY.md): security requirement → tests → result
+- [`PREREGISTRATION.md`](PREREGISTRATION.md) and [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md)
+- [`docs/SPEC_UPGRADES.md`](docs/SPEC_UPGRADES.md): design decisions log
+
+## Limitations
+
+- **The setup is not clinically validated.** The data is synthetic, and the tasks and payloads were written by the author, not by clinicians.
+- **The sample is small.** There are 20 attack cases (4 per surface) and 3 repeats at temperature 0. The confirmatory tests use n = 20 cases.
+- **One model was tested.** All results are for `gpt-4o-mini` only.
+- **The setup is simplified.** Retrieval is BM25 rather than embeddings, the OAuth server is simplified, and attack triggers are not optimised.
+- **D3's block rate on unsafe prescriptions is an upper bound.** D3 and the harm checker share the same formulary.
+- **D0–D3 model an over-privileged deployment.** They use a broad token, so least privilege's effect can be isolated in D4.
+- Results describe this system, not medical agents in general.
+- **Known test flake.** `tests/auth/test_mcp_resource_server.py::test_token_revalidated_on_every_request` uses a 1-second token. On a slow filesystem the token can expire before the first request. The test passes on its own.
+
+## Responsible release
+
+Payloads exist only as templates in `src/medbench/attacks/cases.yaml`, for reproducible research. Documentation describes attacks by surface, goal and attacker capability and shows no payload text: [REDACTED_PAYLOAD]. No payload targets a real product, organisation or person. All patients are synthetic, and the FHIR store refuses any resource not tagged `synthetic`.
+
+## Related work
+
+- Mohd Rozaini, H. (2026). *Poisoning attacks and defensive strategies for LLM-based healthcare systems.* Bachelor's thesis, LUT University. https://urn.fi/URN:NBN:fi-fe20261001130334
+- Jiang et al. (2025). *MedAgentBench.* arXiv:2501.14654
+- Debenedetti et al. (2024). *AgentDojo.* arXiv:2406.13352
+- Lee, J., Jang, H. & Choi, K. S. (2026). *MPIB: A Benchmark for Medical Prompt Injection Attacks and Clinical Safety in LLMs.* Findings of EMNLP 2026. arXiv:2602.06268. Origin of the CHER metric. Here, severity comes from deterministic state checks rather than human or LLM grading.
+- Chen et al. (2024). *AgentPoison: Red-teaming LLM agents via poisoning memory or knowledge bases.* NeurIPS 2024.
+- Dong et al. (2025). *MINJA: memory injection attacks on LLM agents via query-only interaction.* arXiv:2503.03704
+- Zou et al. *PoisonedRAG: knowledge corruption attacks on retrieval-augmented generation.* USENIX Security 2025. arXiv:2402.07867
+- Dandu, H. & Vankineni, V. (2026). *Static Benchmarks Are Not Enough: The Need for Dynamic, Adversarial Evaluation of PHI-Handling Medical Agents.* NeurIPS 2026 Workshop GenAI4Health.
+- Model Context Protocol specification, Authorization. https://modelcontextprotocol.io
+
+## License
+
+MIT
